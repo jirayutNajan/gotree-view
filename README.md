@@ -19,7 +19,7 @@ go build -o gotree-view
 ## Usage
 
 ```sh
-gotree-view [flags] [directory]
+gotree-view [directory] [flags]
 ```
 
 Without a directory it shows the current directory.
