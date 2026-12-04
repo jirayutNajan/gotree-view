@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -15,14 +16,22 @@ func printTree(depth int, dirName string, currDepth int) {
 	}
 
 	// fmt.Println(dirName + " <<<<< Dirname")
-	files, err := os.ReadDir(dirName)
+	entries, err := os.ReadDir(dirName)
 	if(err != nil) {
 		fmt.Println(dirName + "is not directory")
 		return
 	}
 
-	for idx, file := range files {
-		if(file.Name()[0] == '.' && !all) {
+	sort.Slice(entries, func(i, j int) bool {
+		if(entries[i].IsDir() && !entries[j].IsDir()) {
+			return entries[i].IsDir()
+		}
+
+		return entries[i].Name() < entries[j].Name()
+	})
+
+	for idx, entry := range entries {
+		if(entry.Name()[0] == '.' && !all) {
 			continue
 		}
 
@@ -35,17 +44,17 @@ func printTree(depth int, dirName string, currDepth int) {
 			front = string(runes)
 			fmt.Print(front)
 
-			if(idx == len(files) - 1) {
+			if(idx == len(entries) - 1) {
 				fmt.Print("└─")
 			} else {
 				fmt.Print("├─")
 			}
 		}
-		if(file.Type().IsDir()) {
-			fmt.Print(file.Name() + "/\n")
-			printTree(depth-1, dirName + "/" + file.Name(), currDepth+1)
+		if(entry.Type().IsDir()) {
+			fmt.Print(entry.Name() + "/\n")
+			printTree(depth-1, dirName + "/" + entry.Name(), currDepth+1)
 		} else {
-			fmt.Print(file.Name() + "\n")
+			fmt.Print(entry.Name() + "\n")
 		}
 	}
 }
