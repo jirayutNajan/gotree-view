@@ -1,16 +1,17 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"sort"
 	"strings"
+
+	"github.com/spf13/pflag"
 )
 
 var all = false
 
-func printTree(depth int, dirName string, currDepth int) {
+func printTree(depth int, dirName string, currDepth int, alone []bool) {
 	if(depth == 0) {
 		return
 	}
@@ -39,42 +40,44 @@ func printTree(depth int, dirName string, currDepth int) {
 			front := strings.Repeat("  ", currDepth-1)
 			runes := []rune(front)
 			for i := currDepth - 1; i > 0; i-- {
-				runes[(i-1) * 2] = '│'
+				if(!alone[i]) {
+					runes[(i-1) * 2] = '│'
+				}
 			}
+
 			front = string(runes)
 			fmt.Print(front)
 
 			if(idx == len(entries) - 1) {
 				fmt.Print("└─")
+				alone[currDepth] = true
 			} else {
 				fmt.Print("├─")
 			}
 		}
 		if(entry.Type().IsDir()) {
 			fmt.Print(entry.Name() + "/\n")
-			printTree(depth-1, dirName + "/" + entry.Name(), currDepth+1)
+			printTree(depth-1, dirName + "/" + entry.Name(), currDepth+1, alone)
 		} else {
 			fmt.Print(entry.Name() + "\n")
 		}
+		alone[currDepth] = false
 	}
 }
 
-// └─
-// ├─
-// │
 
 func main() {
 	var depth int
 
-	flag.IntVar(&depth, "depth", 20, "Depth of the tree")
-	flag.IntVar(&depth, "d", 20, "Depth of the tree")
+	pflag.IntVar(&depth, "depth", 10, "Depth of the tree")
+	pflag.IntVar(&depth, "d", 10, "Depth of the tree")
 	
-	flag.BoolVar(&all, "a", false, "show hidden files")
+	pflag.BoolVar(&all, "a", false, "show hidden files")
 
-	flag.Parse()
+	pflag.Parse()
 
-	var dir string = "."
-	args := flag.Args()
+	dir := "."
+	args := pflag.Args()
 	if(len(args) > 0) {
 		dir = args[0]
 		if(dir[0] != '/') {
@@ -82,5 +85,6 @@ func main() {
 		}
 	}
 
-	printTree(depth, dir, 0)
+
+	printTree(depth, dir, 0, make([]bool, depth))
 }
