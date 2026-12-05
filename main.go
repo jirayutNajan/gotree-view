@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/spf13/pflag"
+	"github.com/jirayutNajan/gotree-view/color"
 )
 
 var all = false
@@ -23,6 +24,7 @@ func printTree(depth int, dirName string, currDepth int, alone []bool) {
 		return
 	}
 
+	// sorting entries; directory first
 	sort.Slice(entries, func(i, j int) bool {
 		if(entries[i].IsDir() && !entries[j].IsDir()) {
 			return entries[i].IsDir()
@@ -56,10 +58,14 @@ func printTree(depth int, dirName string, currDepth int, alone []bool) {
 			}
 		}
 		if(entry.Type().IsDir()) {
-			fmt.Print(entry.Name() + "/\n")
+			fmt.Print(color.Color["dir"] + entry.Name() + "/" + color.Color["reset"] + "\n")
 			printTree(depth-1, dirName + "/" + entry.Name(), currDepth+1, alone)
 		} else {
-			fmt.Print(entry.Name() + "\n")
+			fileName := entry.Name()
+			splits := strings.Split(fileName, ".")
+			extension := splits[len(splits) - 1]
+
+			fmt.Print(color.Color[extension] + fileName + color.Color["reset"] + "\n")
 		}
 		alone[currDepth] = false
 	}
