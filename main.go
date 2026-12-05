@@ -11,6 +11,7 @@ import (
 )
 
 var all = false
+var ignores = make(map[string]bool)
 
 func printTree(depth int, dirName string, currDepth int, alone []bool) {
 	if(depth == 0) {
@@ -34,7 +35,7 @@ func printTree(depth int, dirName string, currDepth int, alone []bool) {
 	})
 
 	for idx, entry := range entries {
-		if(entry.Name()[0] == '.' && !all) {
+		if((entry.Name()[0] == '.' && !all) || ignores[entry.Name()]) {
 			continue
 		}
 
@@ -65,7 +66,7 @@ func printTree(depth int, dirName string, currDepth int, alone []bool) {
 			splits := strings.Split(fileName, ".")
 			extension := splits[len(splits) - 1]
 
-			fmt.Print(color.Color[extension] + fileName + color.Color["reset"] + "\n")
+			fmt.Print(color.Color[strings.ToLower(extension)] + fileName + color.Color["reset"] + "\n")
 		}
 		alone[currDepth] = false
 	}
@@ -74,13 +75,20 @@ func printTree(depth int, dirName string, currDepth int, alone []bool) {
 
 func main() {
 	var depth int
+	var ignore string
 
 	pflag.IntVar(&depth, "depth", 10, "Depth of the tree")
 	pflag.IntVar(&depth, "d", 10, "Depth of the tree")
-	
 	pflag.BoolVar(&all, "a", false, "show hidden files")
+	pflag.StringVar(&ignore, "ignore", "", "ignore file or directory file1,dir2,...")
 
 	pflag.Parse()
+
+	if(ignore != "") {
+		for entry := range strings.SplitSeq(ignore, ",") {
+			ignores[entry] = true
+		}
+	}
 
 	dir := "."
 	args := pflag.Args()
